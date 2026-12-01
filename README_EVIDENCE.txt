@@ -1,0 +1,1 @@
+Store genuine Packet Tracer screenshots here. Create subfolders: 01-design, 02-build, 03-config, 04-testing, 05-troubleshooting, 06-final. Capture E01-E26 using EVIDENCE_CHECKLIST.csv. Do not place generated illustrations in this folder as if they were Packet Tracer screenshots. topology-design.png is a design illustration only.

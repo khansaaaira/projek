@@ -1,0 +1,97 @@
+! SW1 — Catalyst 2960-24TT (sample lab configuration)
+! 2960 uses fixed 802.1Q trunking; do NOT add switchport trunk encapsulation dot1q.
+enable
+configure terminal
+hostname SW1-SOHO
+no ip domain-lookup
+enable secret GANTI_DENGAN_SECRET_LAB
+ip domain-name office.lab
+username netadmin privilege 15 secret GANTI_DENGAN_SECRET_LAB
+
+vlan 10
+ name ADMIN
+exit
+vlan 20
+ name OPERATIONS
+exit
+vlan 30
+ name GUEST
+exit
+vlan 40
+ name SERVER
+exit
+vlan 99
+ name MANAGEMENT
+exit
+vlan 999
+ name NATIVE_UNUSED
+exit
+
+interface gigabitEthernet0/1
+ description TRUNK_TO_R1_G0/0
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,30,40,99,999
+ no shutdown
+exit
+
+interface fastEthernet0/1
+ description PC_ADMIN
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+ no shutdown
+exit
+interface fastEthernet0/2
+ description PC_OPERATIONS
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+ no shutdown
+exit
+interface fastEthernet0/3
+ description PC_GUEST
+ switchport mode access
+ switchport access vlan 30
+ spanning-tree portfast
+ no shutdown
+exit
+interface fastEthernet0/4
+ description SERVER_DNS_HTTP
+ switchport mode access
+ switchport access vlan 40
+ spanning-tree portfast
+ no shutdown
+exit
+
+! Park and disable unused access ports in the unused VLAN.
+interface range fastEthernet0/5-24
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+exit
+interface gigabitEthernet0/2
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+exit
+
+! Management SVI. Admin subnet is the only allowed SSH source.
+interface vlan 99
+ ip address 192.168.99.2 255.255.255.0
+ no shutdown
+exit
+ip default-gateway 192.168.99.1
+ip access-list standard SSH-ADMIN-ONLY
+ permit 192.168.10.0 0.0.0.255
+exit
+crypto key generate rsa
+! When prompted for modulus size, enter 1024 if supported by your PT IOS image.
+ip ssh version 2
+line vty 0 4
+ login local
+ transport input ssh
+ access-class SSH-ADMIN-ONLY in
+exit
+end
+write memory

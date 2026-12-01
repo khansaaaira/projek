@@ -1,0 +1,15 @@
+﻿Network/Device,VLAN,Subnet/Address,Mask,Gateway,Assignment,Purpose
+Admin clients,10,192.168.10.0/24,255.255.255.0,192.168.10.1,DHCP; recommended pool .50-.254,Office administration
+Operations clients,20,192.168.20.0/24,255.255.255.0,192.168.20.1,DHCP; recommended pool .50-.254,Daily operations
+Guest clients,30,192.168.30.0/24,255.255.255.0,192.168.30.1,DHCP; recommended pool .50-.254,Guest internet-only policy
+Server,40,192.168.40.10,255.255.255.0,192.168.40.1,Static; DNS 192.168.40.10,DNS + HTTP lab services
+Switch management,99,192.168.99.2,255.255.255.0,192.168.99.1,Static SVI,Switch SSH management
+R1 VLAN 10 gateway,10,192.168.10.1,255.255.255.0,-,Router subinterface G0/0.10,Default gateway
+R1 VLAN 20 gateway,20,192.168.20.1,255.255.255.0,-,Router subinterface G0/0.20,Default gateway
+R1 VLAN 30 gateway,30,192.168.30.1,255.255.255.0,-,Router subinterface G0/0.30,Default gateway + Guest ACL
+R1 VLAN 40 gateway,40,192.168.40.1,255.255.255.0,-,Router subinterface G0/0.40,Default gateway
+R1 VLAN 99 gateway,99,192.168.99.1,255.255.255.0,-,Router subinterface G0/0.99,Management gateway
+R1 WAN,-,203.0.113.2/30,255.255.255.252,203.0.113.1,Static,NAT outside; documentation-only range
+ISP-SIM WAN,-,203.0.113.1/30,255.255.255.252,-,Static,Connected simulated ISP router
+ISP-SIM test endpoint,-,198.51.100.1/32,255.255.255.255,-,Loopback0,External ping target; documentation-only range
+Native/unused,999,No L3 subnet,-,-,Native trunk VLAN; unused access ports shutdown,No endpoint or IP address

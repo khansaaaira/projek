@@ -1,0 +1,20 @@
+﻿ID,Category,Test / Action,Where / Command,Expected result,Actual result (fill after lab),Evidence file,Status
+T01,DHCP,Admin PC receives DHCP lease,PC-ADMIN > Desktop > IP Configuration > DHCP; ipconfig /all,192.168.10.50-254; gateway .10.1; DNS .40.10,,,NOT RUN
+T02,DHCP,Operations PC receives DHCP lease,PC-OPS > DHCP; ipconfig /all,192.168.20.50-254; gateway .20.1; DNS .40.10,,,NOT RUN
+T03,DHCP,Guest PC receives DHCP lease,PC-GUEST > DHCP; ipconfig /all,192.168.30.50-254; gateway .30.1; DNS .40.10,,,NOT RUN
+T04,Gateway,Admin reaches its default gateway,PC-ADMIN: ping 192.168.10.1,Replies received,,,NOT RUN
+T05,Inter-VLAN,Admin reaches Operations client,PC-ADMIN: ping <actual-OPS-IP>,Replies received (inter-VLAN routing works),,,NOT RUN
+T06,Server,Admin reaches server by IP,PC-ADMIN: ping 192.168.40.10,Replies received,,,NOT RUN
+T07,Application,Admin opens internal web page,PC-ADMIN Web Browser: http://intranet.office.lab,Internal page loads; DNS name resolves to 192.168.40.10,,,NOT RUN
+T08,Application,Operations opens internal web page,PC-OPS Web Browser: http://intranet.office.lab,Internal page loads,,,NOT RUN
+T09,Guest policy,Guest can ping its own default gateway,PC-GUEST: ping 192.168.30.1,Replies received; ACL permits ICMP echo to the VLAN 30 gateway,,,NOT RUN
+T10,Guest policy,Guest cannot ping server,PC-GUEST: ping 192.168.40.10,Fails / request times out due to Guest ACL,,,NOT RUN
+T11,Guest policy,Guest cannot reach Admin or Ops subnet,PC-GUEST: ping an actual Admin and Ops IP,Fails / request times out,,,NOT RUN
+T12,Guest DNS,Guest can query DNS server,PC-GUEST: nslookup intranet.office.lab (if supported by PT); otherwise use DNS test noted in guide,"DNS query succeeds to 192.168.40.10, while app access stays blocked",,,NOT RUN
+T13,WAN simulation,Guest reaches simulated ISP endpoint,PC-GUEST: ping 198.51.100.1,Replies received,,,NOT RUN
+T14,NAT,Router records translations,R1: show ip nat translations after client ping,Inside-local client translated to 203.0.113.2,,,NOT RUN
+T15,Switch,VLANs and trunk are correct,SW1: show vlan brief; show interfaces trunk,VLANs 10/20/30/40/99/999 exist; trunk allows them; access ports mapped correctly,,,NOT RUN
+T16,Management,Admin PC can SSH to switch,ssh -l netadmin 192.168.99.2 (if PT PC SSH client works),Login prompt/session from Admin VLAN succeeds,,,NOT RUN
+T17,Management,Guest cannot SSH to switch,From Guest PC: ssh -l netadmin 192.168.99.2,Connection denied / times out; VTY source ACL restricts Admin VLAN,,,NOT RUN
+T18,Hardening,Unused switch access ports are disabled,SW1: show interfaces status,Unused ports show disabled / administratively down,,,NOT RUN
+T19,Troubleshooting,Recover Guest port incorrectly assigned to VLAN 20,Before/after: show vlan brief; PC ipconfig /release /renew,After fix: Guest obtains VLAN 30 lease and Guest policy applies,,,NOT RUN

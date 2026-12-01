@@ -1,0 +1,27 @@
+﻿Evidence ID,Stage,Screenshot / Artifact,Exact capture target,Required contents / proof,Suggested filename,Required?,Captured?
+E01,Design,Logical topology diagram,Your own design diagram,"Device roles, link labels, VLANs and subnets; mark as design diagram",E01_logical-topology.png,Yes,No
+E02,Build,Full Packet Tracer topology,Packet Tracer logical workspace zoomed to fit,"All devices, links, port labels, device names; no selection pane hiding topology",E02_packet-tracer-topology.png,Yes,No
+E03,Build,VLAN database,SW1 CLI: show vlan brief,VLAN ID/name and access-port membership,E03_vlan-database.png,Yes,No
+E04,Build,Trunk status,SW1 CLI: show interfaces trunk,G0/1 trunking; native 999; allowed VLAN list,E04_trunk-status.png,Yes,No
+E05,Build,Router interface status,R1 CLI: show ip interface brief,All subinterfaces and WAN interface up/up,E05_router-interface-status.png,Yes,No
+E06,Build,Router-on-a-stick config,R1 CLI: show running-config | section interface GigabitEthernet0/0,Subinterfaces .10/.20/.30/.40/.99/.999 and dot1Q tags,E06_router-subinterfaces.png,Yes,No
+E07,Build,DHCP pools,R1 CLI: show ip dhcp pool; show ip dhcp binding,Pools and actual client leases (hide unrelated personal info),E07_dhcp-pools-bindings.png,Yes,No
+E08,Build,Server static addressing,Server-PT Desktop > IP Configuration,"192.168.40.10/24, gateway .40.1, DNS .40.10",E08_server-ip-config.png,Yes,No
+E09,Build,DNS and HTTP service setup,Server-PT > Services > DNS / HTTP,"DNS On, A record intranet.office.lab -> .40.10, HTTP On",E09_server-services.png,Yes,No
+E10,Security,Guest ACL config,R1 CLI: show access-lists GUEST-IN,DNS permit rules before private-subnet deny and final permit,E10_guest-acl.png,Yes,No
+E11,Security,NAT configuration,R1 CLI: show running-config | include ip nat|access-list 1,Inside/outside roles and overload rule,E11_nat-config.png,Yes,No
+E12,Testing,Admin DHCP result,PC-ADMIN ipconfig /all,"Correct subnet, gateway and DNS",E12_admin-dhcp.png,Yes,No
+E13,Testing,Operations DHCP result,PC-OPS ipconfig /all,"Correct subnet, gateway and DNS",E13_ops-dhcp.png,Yes,No
+E14,Testing,Guest DHCP result,PC-GUEST ipconfig /all,"Correct guest subnet, gateway and DNS",E14_guest-dhcp.png,Yes,No
+E15,Testing,Inter-VLAN test,PC-ADMIN ping actual Ops IP / server,Successful replies; show target IP in same terminal,E15_inter-vlan-test.png,Yes,No
+E16,Testing,Internal DNS + web test,PC-ADMIN browser to http://intranet.office.lab,Browser address bar and loaded lab page visible,E16_internal-web-test.png,Yes,No
+E17,Testing,Guest gateway and isolation test,"PC-GUEST: ping 192.168.30.1, then ping server and Admin/Ops IP",Gateway ping succeeds; private office targets fail,E17_guest-gateway-and-isolation.png,Yes,No
+E18,Testing,Guest external simulation test,PC-GUEST ping 198.51.100.1,Successful reply to simulated ISP endpoint,E18_guest-wan-test.png,Yes,No
+E19,Testing,NAT translation proof,R1 CLI: show ip nat translations,Actual client local/global translation after ping,E19_nat-translations.png,Yes,No
+E20,Troubleshooting,Fault before correction,Intentional lab error: Guest switch port Fa0/3 placed in VLAN 20,Show mismatch and Guest PC lease from wrong subnet; mark clearly as “before fix”,E20_fault-before.png,Yes,No
+E21,Troubleshooting,Diagnosis,SW1 show vlan brief + reasoning in notes,Evidence that Fa0/3 belongs to wrong VLAN,E21_fault-diagnosis.png,Yes,No
+E22,Troubleshooting,Correction,SW1 config Fa0/3 access vlan 30,Command and successful completion,E22_fault-fix.png,Yes,No
+E23,Troubleshooting,Validation after fix,Guest ipconfig /renew + policy tests,Guest gets 192.168.30.x and is isolated from office VLANs,E23_fault-after.png,Yes,No
+E24,Final,Final full topology,Packet Tracer logical workspace,Final device states green/up where expected; labels legible,E24_final-topology.png,Yes,No
+E25,Final,Project file,Save .pkt and reopen it,Working .pkt file opens and matches evidence,SmallOfficeNetwork_Final.pkt,Yes,No
+E26,Final,Final report,Case study PDF exported from filled template,"Overview, topology, configuration, testing, troubleshooting, conclusion and limitations",Project01_CaseStudy.pdf,Yes,No

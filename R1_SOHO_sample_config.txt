@@ -1,0 +1,113 @@
+! R1-SOHO — Cisco 2911 (sample lab configuration)
+! Replace placeholder secrets with unique LAB-only secrets before use.
+enable
+configure terminal
+hostname R1-SOHO
+no ip domain-lookup
+enable secret GANTI_DENGAN_SECRET_LAB
+ip domain-name office.lab
+username netadmin privilege 15 secret GANTI_DENGAN_SECRET_LAB
+
+! DHCP exclusions: reserve .1-.49 for gateways/static/reserved addresses
+ip dhcp excluded-address 192.168.10.1 192.168.10.49
+ip dhcp excluded-address 192.168.20.1 192.168.20.49
+ip dhcp excluded-address 192.168.30.1 192.168.30.49
+
+ip dhcp pool VLAN10-ADMIN
+ network 192.168.10.0 255.255.255.0
+ default-router 192.168.10.1
+ dns-server 192.168.40.10
+ domain-name office.lab
+exit
+ip dhcp pool VLAN20-OPERATIONS
+ network 192.168.20.0 255.255.255.0
+ default-router 192.168.20.1
+ dns-server 192.168.40.10
+ domain-name office.lab
+exit
+ip dhcp pool VLAN30-GUEST
+ network 192.168.30.0 255.255.255.0
+ default-router 192.168.30.1
+ dns-server 192.168.40.10
+ domain-name office.lab
+exit
+
+interface gigabitEthernet0/0
+ description TRUNK_TO_SW1_G0/1
+ no ip address
+ no shutdown
+exit
+interface gigabitEthernet0/0.10
+ encapsulation dot1Q 10
+ description VLAN10_ADMIN
+ ip address 192.168.10.1 255.255.255.0
+ ip nat inside
+exit
+interface gigabitEthernet0/0.20
+ encapsulation dot1Q 20
+ description VLAN20_OPERATIONS
+ ip address 192.168.20.1 255.255.255.0
+ ip nat inside
+exit
+interface gigabitEthernet0/0.30
+ encapsulation dot1Q 30
+ description VLAN30_GUEST
+ ip address 192.168.30.1 255.255.255.0
+ ip nat inside
+ ip access-group GUEST-IN in
+exit
+interface gigabitEthernet0/0.40
+ encapsulation dot1Q 40
+ description VLAN40_SERVER
+ ip address 192.168.40.1 255.255.255.0
+ ip nat inside
+exit
+interface gigabitEthernet0/0.99
+ encapsulation dot1Q 99
+ description VLAN99_MANAGEMENT
+ ip address 192.168.99.1 255.255.255.0
+ ip nat inside
+exit
+interface gigabitEthernet0/0.999
+ encapsulation dot1Q 999 native
+ description UNUSED_NATIVE_VLAN
+ no ip address
+exit
+
+interface gigabitEthernet0/1
+ description WAN_TO_ISP_SIM_G0/0
+ ip address 203.0.113.2 255.255.255.252
+ ip nat outside
+ no shutdown
+exit
+
+! Guest: gateway ICMP and DNS to the lab server are allowed; private office networks are denied.
+ip access-list extended GUEST-IN
+ permit icmp 192.168.30.0 0.0.0.255 host 192.168.30.1 echo
+ permit udp any host 192.168.40.10 eq 53
+ permit tcp any host 192.168.40.10 eq 53
+ deny ip any 192.168.0.0 0.0.255.255
+ deny ip any 10.0.0.0 0.255.255.255
+ deny ip any 172.16.0.0 0.15.255.255
+ permit ip any any
+exit
+
+! NAT overload for all lab inside networks.
+access-list 1 permit 192.168.0.0 0.0.255.255
+ip nat inside source list 1 interface gigabitEthernet0/1 overload
+ip route 0.0.0.0 0.0.0.0 203.0.113.1
+
+! SSH management is restricted to Admin subnet. Generate RSA key when prompted.
+ip access-list standard SSH-ADMIN-ONLY
+ permit 192.168.10.0 0.0.0.255
+exit
+crypto key generate rsa
+! When prompted for modulus size, enter 1024 if supported by your PT IOS image.
+ip ssh version 2
+line vty 0 4
+ login local
+ transport input ssh
+ access-class SSH-ADMIN-ONLY in
+exit
+end
+write memory

@@ -1,0 +1,16 @@
+! ISP-SIM — Cisco 1941/2911 test router
+! This is a simulated external destination, NOT a real ISP or Internet connection.
+enable
+configure terminal
+hostname ISP-SIM
+interface gigabitEthernet0/0
+ description LINK_TO_R1_G0/1
+ ip address 203.0.113.1 255.255.255.252
+ no shutdown
+exit
+interface loopback0
+ description SIMULATED_EXTERNAL_TEST_ENDPOINT
+ ip address 198.51.100.1 255.255.255.255
+exit
+end
+write memory
